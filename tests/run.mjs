@@ -46,7 +46,7 @@ async function open(path) {
   await send('Page.navigate', {url})
   await until(() => evaluate(`location.href === "${url}" && document.readyState === "complete"`))
 }
-async function fixtures(count) {
+async function fixtures(count, names = []) {
   const batch = new DataTransfer()
   for (let i=0; i<count; i++) {
     const canvas = document.createElement('canvas')
@@ -76,7 +76,7 @@ async function fixtures(count) {
       ctx.fillText('Inbox',40,70)
     }
     const blob = await new Promise(resolve => canvas.toBlob(resolve))
-    batch.items.add(new File([blob], i+'.png',{type:'image/png'}))
+    batch.items.add(new File([blob], (names[i] ?? i+'.png'),{type:'image/png'}))
   }
   batch.items.add(new File(['broken'],'bad.png',{type:'image/png'}))
   const input = document.querySelector('input[type=file]')
@@ -134,6 +134,28 @@ try {
   await until(() => evaluate('location.hash==="#step-2"'))
   assert.ok(await evaluate('[...document.links].every(a=>a.getAttribute("href").startsWith("#step-"))'))
   console.log('Offline download and reopen passed')
+  rmSync(file)
+  await open('index.html')
+  await evaluate('('+fixtures+')(4, ["10.png", "2.png", "1.png", "11.png"])')
+  assert.match(await evaluate('steps[1].message'), /Duplicate/)
+  assert.match(await evaluate('steps[2].message'), /Suggested/)
+  assert.ok(await evaluate('main.children[2].querySelector("mark").classList.contains("result")'))
+  assert.ok(await evaluate('main.children[0].querySelector("details").hidden'))
+  assert.ok(await evaluate('!main.children[2].querySelector("details").hidden'))
+  await clickAt('article:nth-child(3) summary')
+  assert.ok(await evaluate('main.children[2].querySelector("details").open'))
+  assert.ok(await evaluate('main.children[2].querySelector("details img").src === steps[1].src'))
+  assert.ok(await evaluate('main.children[2].querySelector("figure img").src === steps[2].src'))
+  await clickAt('article:nth-child(2) figure')
+  await evaluate('save.click()')
+  await until(() => existsSync(file))
+  await open(file)
+  assert.equal(await evaluate('document.images.length'),4)
+  assert.equal(await evaluate('document.querySelectorAll("details,summary").length'),0)
+  assert.ok(await evaluate('document.querySelector("#step-2 a mark.pin")'))
+  assert.ok(await evaluate('document.querySelector("#step-3 figure > mark.result:not([hidden])")'))
+  assert.equal(await evaluate('document.querySelector("#step-3 figure a")'),null)
+  console.log('Natural import order, comparison peek, and action/result export passed')
   await open('index.html')
   await evaluate('('+fixtures+')(8)')
   if (process.argv.includes('--examples')) {
@@ -162,6 +184,7 @@ try {
   assert.ok(await evaluate('steps[0].manual?.[2] > 0'))
   await evaluate('action(0,1)')
   assert.ok(await evaluate('steps[1].manual && !steps[0].suggestion'))
+  assert.ok(await evaluate('main.children[1].querySelector("details img").src === steps[0].src'))
   await evaluate('action(1,0); action(2,2)')
   assert.equal(await evaluate('steps.length'),7)
   assert.match(await evaluate('main.children[2].querySelector("small").textContent'),/Suggested/)

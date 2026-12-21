@@ -22,7 +22,9 @@ Keep editor.js beside it. No server, dependencies, account, network or build ste
 
 Choose **Add screenshots** and select 01.png through 09.png from the
 [checkout sequence](examples/demos/checkout-order). Compare the small quantity change with
-the switch from cart to shipping. When the whole screen changes, mark the action on the
+the switch from cart to shipping. Expand Compare previous screenshot to inspect the difference.
+Within each import, files are sorted by natural filename order (2 before 10). When the whole
+screen changes, mark the action on the
 preceding screenshot. The [demo notes](examples/demos/DEMO.md) include the checkout,
 calendar booking and project board sequences.
 
@@ -38,7 +40,8 @@ calendar booking and project board sequences.
 4. Add 07 and 08 to see a size mismatch followed by a subtle color difference.
    Review all labels, highlights and full images. Remove any unwanted steps.
 5. With at least two steps, choose Export HTML. Open the downloaded Afterimage.html offline.
-   Use Back, Next or a visible highlight to advance through the guide.
+   Use Back, Next or a manually placed action pin or box to advance. Dashed suggestions show
+what changed from the previous screen; they are not clickable actions.
    The progress bar tracks your position. The last screen has no forward link. Every remaining screenshot is embedded. Blank labels get numbered defaults.
 
 The editor holds work in tab memory. Reloading loses it. The export has no editor or scripts.
@@ -55,7 +58,8 @@ For equal sizes the editor compares a 160 by 160 sample of each image. A channel
 If over a quarter of samples change or
 the rectangle covers over half the frame, the editor suppresses the suggestion and prompts
 you to mark the action on the preceding screen. This heuristic can miss sparse transitions or
-flag distant unrelated changes. Only the author supplies instructions and numbered markers.
+flag distant unrelated changes. Only the author supplies instructions and clickable action markers. The comparison pane is
+editor-only; it is not included in the exported guide.
 The export uses fragment links and CSS :target and :has() in modern browsers. Print shows all steps. Small changes can disappear during
 resampling. Compression noise, scrolling, animation and clocks can mislead the comparison.
 Separate changes share one box. Nothing infers a click or intent. There is no alignment or OCR.
@@ -67,6 +71,8 @@ Use ordinary still screenshots.
 ### Browser checks
 
 Desktop Chrome passed the offline download and disk reopen suite below, including pointer placement.
+The final 294-line build passed the expanded suite in Chrome for Testing 159 on Linux with Node 24;
+the regenerated checkout guide was downloaded, reopened offline and checked for its nine images and eight action pins.
 At commit 3274815, a separate tester reported passing checks in Firefox 162.0.1 and Safari 27.2
 using a temporary local harness with unchanged editor.js. It supplied synthetic files including
 a malformed PNG, checked change detection and literal special characters, seeded a marker in code,
@@ -82,13 +88,14 @@ Pass `--examples` to regenerate the synthetic PNGs. The suite sets Chrome's test
 downloads and reopens a real guide, checks decoded images, literal special characters and highlights,
 and exercises malformed input, duplicates, incidental changes, unequal sizes, low contrast,
 manual drawing, clearing, resetting, ordering and removal. A synthetic inbox transition tests the preceding prompt.
-Tests also cover numbered pins, Enter focus, hotspot navigation and Back/Next after reopening.
+Tests also cover numbered pins, Enter focus, hotspot navigation and Back/Next after reopening,
+natural filename sorting, the previous-screen comparison pane, and non-clickable result highlights.
 
 [Official brief](https://codeolympics.com/winter-2026/brief/) ·
 [Official Python counter](https://codeolympics.com/winter-2026/sprint_count.py)
 
 From the repository root run `python3 /tmp/sprint_count.py .` after saving the official script there.
-Result: 285/300 counted lines (index.html 82, editor.js 203). No implementation lines exceed
+Result: 294/300 counted lines (index.html 85, editor.js 209). No implementation lines exceed
 120 characters. Tests are exempt. The example images are synthetic data.
 
 ## Provenance
@@ -104,4 +111,8 @@ Claude Haiku 5.5 created the synthetic checkout, calendar and board sites and ca
 their screenshots. GPT-6 Luna checked browser availability and investigated Safari automation.
 Codex ran the Firefox and Safari harness checks and prepared the numbered checkout example.
 The ZIP contains only the editor’s generated example output. The editor runs independently of it.
+ChatGPT Dot reviewed the implementation, added natural filename ordering, previous-screen comparison,
+and the distinction between explicit action hotspots and automatic result highlights. It simplified
+the comparison pane by using the existing HTML card template rather than building it dynamically. It also extended
+the browser tests and regenerated the checkout example with the revised editor.
 The editor and exported walkthrough use no AI at runtime.

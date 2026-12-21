@@ -26,7 +26,8 @@ document.querySelector('#add').onclick = () => picker.click()
 picker.onchange = async () => {
   picker.disabled = true
   alertText.textContent = ''
-  for (const file of picker.files) {
+  const files = [...picker.files].sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true}))
+  for (const file of files) {
     try {
       if (!['image/png', 'image/jpeg'].includes(file.type)) throw Error()
       steps.push(await read(file))
@@ -68,12 +69,13 @@ function compare(step, previous) {
   return 'Suggested change · check for unrelated differences'
 }
 
-function paint(card, box) {
+function paint(card, box, result) {
   const mark = card.querySelector('mark')
   mark.hidden = !box
   if (!box) return
   const pin = box.length === 2
   mark.classList.toggle('pin', pin)
+  mark.classList.toggle('result', result)
   mark.textContent = pin ? Number(card.querySelector('strong').textContent) : ''
   const [left, top, width = '', height = ''] = box.map(n => n / 160 * 100 + '%')
   Object.assign(mark.style, {left, top, width, height})
@@ -99,12 +101,15 @@ function controls(card, step, i) {
     step.manual = box
     const current = box === undefined ? step.suggestion : box
     prompt.hidden = !step.transition || !!box
-    paint(card, current)
+    paint(card, current, box === undefined)
     clear.disabled = !current
     reset.disabled = box === undefined
     const status = box === undefined ? '' : box ? 'Manual highlight · ' : 'Highlight hidden · '
     card.querySelector('small').textContent = status + step.message
   }
+  const peek = card.querySelector('details')
+  peek.hidden = !i
+  if (i) peek.querySelector('img').src = steps[i-1].src
   update(step.manual)
   clear.onclick = () => update(null)
   reset.onclick = () => update(undefined)
@@ -176,6 +181,7 @@ save.onclick = () => {
     title.textContent = (i + 1) + '. ' + (steps[i].label.trim() || 'Step ' + (i + 1))
     card.querySelector('nav').replaceWith(title)
     card.querySelector('b').remove()
+    card.querySelector('details').remove()
     card.id = 'step-' + (i + 1)
     const nav = card.querySelector('nav')
     nav.replaceChildren()
@@ -199,7 +205,7 @@ save.onclick = () => {
       const next = link(i + 2, 'Next →')
       next.rel = 'next'
       const mark = card.querySelector('mark')
-      if (!mark.hidden) {
+      if (!mark.hidden && steps[i].manual) {
         const hotspot = next.cloneNode()
         hotspot.setAttribute('aria-label', 'Next step')
         mark.replaceWith(hotspot)
