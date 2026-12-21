@@ -50,7 +50,7 @@ async function fixtures(count) {
   const batch = new DataTransfer()
   for (let i=0; i<count; i++) {
     const canvas = document.createElement('canvas')
-    canvas.width = i === 6 ? 640 : 800
+    canvas.width = i >= 6 ? 640 : 800
     canvas.height = 480
     const ctx = canvas.getContext('2d')
     ctx.fillStyle = '#eef2f6'
@@ -65,7 +65,10 @@ async function fixtures(count) {
       ctx.fillRect(540,150+row*100,80,36)
     }
     if (i>=3) ctx.fillText('12:01',650,60)
-    if (i===7) ctx.fillRect(0,0,1,1)
+    if (i===7) {
+      ctx.fillStyle = '#edf2f6'
+      ctx.fillRect(0,0,20,20)
+    }
     const blob = await new Promise(resolve => canvas.toBlob(resolve))
     batch.items.add(new File([blob], i+'.png',{type:'image/png'}))
   }
@@ -99,6 +102,33 @@ try {
   assert.ok(await evaluate('[...document.images].every(img=>img.src.startsWith("data:") && img.naturalWidth===800)'))
   assert.equal(await evaluate('document.querySelectorAll("mark:not([hidden])").length'),1)
   console.log('Offline download and reopen passed')
+  await open('index.html')
+  await evaluate('('+fixtures+')(8)')
+  const messages = await evaluate('[...document.querySelectorAll("small")].map(s=>s.textContent)')
+  assert.match(messages[2], /Duplicate/)
+  assert.match(messages[3], /Suggested/)
+  assert.match(messages[6], /Different dimensions/)
+  assert.match(messages[7], /No clear change/)
+  assert.deepEqual(await evaluate('steps.slice(6).map(s=>s.suggestion)'),[null,null])
+  await evaluate('window.action = (i,j) => main.children[i].querySelectorAll("button")[j].click()')
+  await evaluate('action(1,3)')
+  assert.ok(await evaluate('main.children[1].querySelector("mark").hidden'))
+  await evaluate('action(1,4)')
+  assert.ok(await evaluate('!main.children[1].querySelector("mark").hidden'))
+  const [x,y] = await evaluate(`(() => {
+    const rect = document.querySelector('figure').getBoundingClientRect()
+    return [rect.left+10,rect.top+10]
+  })()`)
+  for (const [type,offset] of [['mousePressed',0],['mouseMoved',50],['mouseReleased',50]]) {
+    await send('Input.dispatchMouseEvent',{type,x:x+offset,y:y+offset,button:'left',clickCount:1})
+  }
+  assert.ok(await evaluate('steps[0].manual?.[2] > 0'))
+  await evaluate('action(0,1)')
+  assert.ok(await evaluate('steps[1].manual && !steps[0].suggestion'))
+  await evaluate('action(1,0); action(2,2)')
+  assert.equal(await evaluate('steps.length'),7)
+  assert.match(await evaluate('main.children[2].querySelector("small").textContent'),/Suggested/)
+  console.log('Duplicate, incidental, size, low contrast, drag, reset, reorder and removal passed')
 } finally {
   clearTimeout(timeout)
   browser.kill()

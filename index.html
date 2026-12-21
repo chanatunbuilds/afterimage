@@ -10,21 +10,43 @@ figure { position: relative; margin: 12px 0 }
 img { display: block; width: 100% }
 mark { position: absolute; outline: 3px solid #ff512f; background: #ff512f20; pointer-events: none }
 h2 { overflow-wrap: anywhere }
+header, nav, footer, aside { display: flex; align-items: center; flex-wrap: wrap; gap: 10px }
+header, footer { justify-content: space-between }
+header { border-bottom: 1px solid #b8c8bf; padding-bottom: 18px }
+h1 { font: bold 42px Georgia; letter-spacing: -2px; margin: 0 }
+b, small { color: #286659 }
+b { font-size: 12px; letter-spacing: 2px }
+button, input { font: inherit; border-radius: 8px; padding: 9px 14px }
+button { cursor: pointer; border: none; background: #eaf0eb; color: #183a32 }
+header button, footer button { background: #12604f; color: white; font-weight: 600 }
+button:hover { filter: brightness(.92) }
+:disabled { opacity: .45; cursor: default }
+input[type=text] { min-width: 0; flex: 1; border: 1px solid #bdccc7 }
+header ~ main figure { touch-action: none; cursor: crosshair }
+footer p { max-width: 560px; font-size: 14px }
+[role=alert] { color: #a33118; overflow-wrap: anywhere }
+aside { justify-content: center; padding: 10vh 16px; border: 2px dashed #bacac4; border-radius: 18px }
+aside span { font: italic 26px Georgia; color: #50746b }
+main:not(:empty) + aside { display: none }
 </style>
-<h1>Afterimage</h1>
-<p>Choose two or more PNG or JPEG screenshots. Review suggested changes and label each step.</p>
-<input type="file" multiple accept="image/png,image/jpeg">
+<header><h1>Afterimage</h1><b>LOCAL ONLY</b>
+<button id="add">＋ Add screenshots</button></header>
+<p>Choose two or more PNG or JPEG screenshots. </p>
+<p>Label each step. Drag on an image to replace its suggested highlight. Changes don’t reveal clicks or intent.</p>
+<input hidden type="file" multiple accept="image/png,image/jpeg">
 <p role="alert"></p>
 <main></main>
+<aside><span>01 &nbsp; Import</span> → <span>02 &nbsp; Review</span> → <span>03 &nbsp; Export</span></aside>
 <footer>
 <p>Review every screenshot for private information. The guide includes full images and visible highlights.</p>
 <button disabled>Export HTML</button>
 </footer>
 <template>
 <article>
-<input type="text" aria-label="Step label">
+<nav><strong></strong><input type="text" aria-label="Step label">
+<button>Earlier</button><button>Later</button><button>Remove</button></nav>
 <figure><img alt=""><mark hidden></mark></figure>
-<small></small>
+<nav><button>Clear box</button><button>Reset</button><small></small></nav>
 </article>
 </template>
 <script src="editor.js"></script>
