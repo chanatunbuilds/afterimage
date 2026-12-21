@@ -8,7 +8,8 @@ Screenshots stay in your browser.
 
 ## Try the checkout guide
 
-[Download the nine-step checkout guide](examples/demos/checkout.zip), unzip it and open
+Open the [nine-step checkout ZIP](examples/demos/checkout.zip). On GitHub, choose **Download raw file**.
+Unzip it and open
 `Afterimage.html` in a browser. Click the numbered marker on the mug quantity, then follow
 the markers through shipping and payment. Back and Next also work. This is a simulation
 using synthetic screenshots. No typing, payment or account is required.
@@ -17,7 +18,8 @@ using synthetic screenshots. No typing, payment or account is required.
 
 ## Make your own guide
 
-Open index.html directly in a modern browser (on macOS, run `open index.html`).
+Download the repository with **Code → Download ZIP** and extract it, or clone it.
+Open `index.html` in a modern browser (on macOS, run `open index.html` from the project folder).
 Keep editor.js beside it. No server, dependencies, account, network or build step is needed.
 
 Choose **Add screenshots** and select 01.png through 09.png from the
@@ -87,7 +89,14 @@ Tests also cover numbered pins, Enter focus, hotspot navigation and Back/Next af
 [Official brief](https://codeolympics.com/winter-2026/brief/) ·
 [Official Python counter](https://codeolympics.com/winter-2026/sprint_count.py)
 
-From the repository root run `python3 /tmp/sprint_count.py .` after saving the official script there.
+To reproduce the count, download the organizer’s script into the repository root and run it there.
+The counter runs offline once downloaded.
+
+```sh
+curl -fsSL https://codeolympics.com/winter-2026/sprint_count.py -o sprint_count.py
+python3 sprint_count.py
+```
+
 Result: 281/300 counted lines (index.html 78, editor.js 203). No implementation lines exceed
 120 characters. Tests are exempt. The example images are synthetic data.
 
