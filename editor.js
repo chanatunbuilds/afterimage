@@ -42,10 +42,12 @@ function compare(step, previous) {
   if (!previous) return 'Starting screen'
   if (step.size !== previous.size) return 'Different dimensions · comparison unavailable'
   if (step.src === previous.src) return 'Duplicate of previous screen'
+  let count = 0
   let left = 160, top = 160, right = 0, bottom = 0
   for (let i = 0; i < step.pixels.length; i += 4) {
     const changed = c => Math.abs(step.pixels[i+c] - previous.pixels[i+c]) > 32
     if (![0, 1, 2, 3].some(changed)) continue
+    count++
     const x = i / 4 % 160
     const y = Math.floor(i / 640)
     left = Math.min(left, x)
@@ -54,8 +56,11 @@ function compare(step, previous) {
     bottom = Math.max(bottom, y + 1)
   }
   if (!right) return 'No clear change detected'
+  if (count > 6400 || (right-left)*(bottom-top) > 12800) {
+    previous.transition = true
+    return 'Possible screen transition · check the preceding step'
+  }
   step.suggestion = [left, top, right - left, bottom - top]
-  if ((right-left)*(bottom-top) > 12800) return 'Widespread differences · suggestion may be imprecise'
   return 'Suggested change · check for unrelated differences'
 }
 
@@ -63,7 +68,10 @@ function paint(card, box) {
   const mark = card.querySelector('mark')
   mark.hidden = !box
   if (!box) return
-  const [left, top, width, height] = box.map(n => n / 160 * 100 + '%')
+  const pin = box.length === 2
+  mark.classList.toggle('pin', pin)
+  mark.textContent = pin ? Number(card.querySelector('strong').textContent) : ''
+  const [left, top, width = '', height = ''] = box.map(n => n / 160 * 100 + '%')
   Object.assign(mark.style, {left, top, width, height})
 }
 
@@ -80,22 +88,23 @@ function controls(card, step, i) {
   up.onclick = () => move(i, i-1)
   down.onclick = () => move(i, i+1)
   remove.onclick = () => move(i)
-  step.suggestion = null
-  const message = compare(step, steps[i-1])
+  const prompt = card.querySelector('b')
+  prompt.textContent = 'Next screen looks different. Mark the action here if you know it.'
   const figure = card.querySelector('figure')
   function update(box) {
     step.manual = box
     const current = box === undefined ? step.suggestion : box
+    prompt.hidden = !step.transition || !!box
     paint(card, current)
     clear.disabled = !current
     reset.disabled = box === undefined
     const status = box === undefined ? '' : box ? 'Manual highlight · ' : 'Highlight hidden · '
-    card.querySelector('small').textContent = status + message
+    card.querySelector('small').textContent = status + step.message
   }
   update(step.manual)
   clear.onclick = () => update(null)
   reset.onclick = () => update(undefined)
-  let start
+  let start, dragged
   function point(event) {
     const rect = figure.getBoundingClientRect()
     const scale = n => Math.max(0, Math.min(160, n * 160))
@@ -105,6 +114,7 @@ function controls(card, step, i) {
     if (event.button || !event.isPrimary) return
     event.preventDefault()
     figure.setPointerCapture(event.pointerId)
+    dragged = false
     start = point(event)
   }
   figure.onpointermove = event => {
@@ -113,16 +123,36 @@ function controls(card, step, i) {
     const [a,b] = start
     const width = Math.abs(x-a)
     const height = Math.abs(y-b)
-    if (width > 1 && height > 1) update([Math.min(a,x), Math.min(b,y), width, height])
+    if (width <= 1 || height <= 1) return
+    dragged = true
+    update([Math.min(a,x), Math.min(b,y), width, height])
   }
-  figure.onpointerup = figure.onpointercancel = () => start = null
+  figure.onpointercancel = () => start = null
+  figure.onpointerup = event => {
+    if (!start || !event.isPrimary) return
+    if (!dragged) update(start)
+    start = null
+    card.querySelector('input').focus({preventScroll: true})
+  }
 }
 
 function render() {
   main.replaceChildren()
   steps.forEach((step, i) => {
+    step.transition = false
+    step.suggestion = null
+    step.message = compare(step, steps[i-1])
+  })
+  steps.forEach((step, i) => {
     const card = document.querySelector('template').content.firstElementChild.cloneNode(true)
     const label = card.querySelector('input')
+    label.onkeydown = event => {
+      if (event.key !== 'Enter' || event.isComposing) return
+      const next = card.nextElementSibling
+      if (next) next.scrollIntoView()
+      const target = next ? next.querySelector('input') : save
+      target.focus()
+    }
     label.placeholder = 'Step ' + (i + 1)
     label.value = step.label
     label.oninput = () => step.label = label.value
@@ -136,11 +166,34 @@ function render() {
 
 save.onclick = () => {
   const guide = main.cloneNode(true)
+  guide.className = 'guide'
   guide.querySelectorAll('article').forEach((card, i) => {
     const title = document.createElement('h2')
     title.textContent = (i + 1) + '. ' + (steps[i].label.trim() || 'Step ' + (i + 1))
     card.querySelector('nav').replaceWith(title)
-    card.querySelector('nav').remove()
+    card.querySelector('b').remove()
+    card.id = 'step-' + (i + 1)
+    const nav = card.querySelector('nav')
+    nav.replaceChildren()
+    function link(number, text) {
+      const anchor = document.createElement('a')
+      anchor.href = '#step-' + number
+      anchor.textContent = text
+      nav.append(anchor)
+      return anchor
+    }
+    if (i) link(i, '← Back')
+    nav.append((i + 1) + ' of ' + steps.length)
+    if (i + 1 < steps.length) {
+      const next = link(i + 2, 'Next →')
+      const mark = card.querySelector('mark')
+      if (!mark.hidden) {
+        const hotspot = next.cloneNode()
+        hotspot.setAttribute('aria-label', 'Next step')
+        mark.replaceWith(hotspot)
+        hotspot.append(mark)
+      }
+    }
   })
   const heading = '<!doctype html><html lang="en">' + document.head.outerHTML
   const html = heading + '<body>' + guide.outerHTML + '</body></html>'

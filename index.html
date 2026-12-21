@@ -28,11 +28,20 @@ footer p { max-width: 560px; font-size: 14px }
 aside { justify-content: center; padding: 10vh 16px; border: 2px dashed #bacac4; border-radius: 18px }
 aside span { font: italic 26px Georgia; color: #50746b }
 main:not(:empty) + aside { display: none }
+mark.pin { transform: translate(-50%, -50%); border-radius: 50%; background: #a72c12; color: white }
+mark.pin { width: 32px; height: 32px; line-height: 32px; text-align: center; font-weight: bold }
+nav a { color: #12604f; font-weight: bold; padding: 8px }
+figure a { display: contents }
+a mark { pointer-events: auto; cursor: pointer }
+@media screen {
+  .guide article:not(:first-child):not(:target), .guide:has(:target) article:not(:target) { display: none }
+}
 </style>
 <header><h1>Afterimage</h1><b>LOCAL ONLY</b>
 <button id="add">＋ Add screenshots</button></header>
 <p>Choose two or more PNG or JPEG screenshots. </p>
-<p>Label each step. Drag on an image to replace its suggested highlight. Changes don’t reveal clicks or intent.</p>
+<p>Click to place a numbered action or drag a box. Type a label and press Enter to advance.</p>
+<p>Suggested changes don’t reveal clicks or intent.</p>
 <input hidden type="file" multiple accept="image/png,image/jpeg">
 <p role="alert"></p>
 <main></main>
@@ -45,8 +54,8 @@ main:not(:empty) + aside { display: none }
 <article>
 <nav><strong></strong><input type="text" aria-label="Step label">
 <button>Earlier</button><button>Later</button><button>Remove</button></nav>
-<figure><img alt=""><mark hidden></mark></figure>
-<nav><button>Clear box</button><button>Reset</button><small></small></nav>
+<b hidden></b><figure><img alt=""><mark hidden></mark></figure>
+<nav><button>Clear</button><button>Reset</button><small></small></nav>
 </article>
 </template>
 <script src="editor.js"></script>

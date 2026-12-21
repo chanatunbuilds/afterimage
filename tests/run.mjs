@@ -69,6 +69,12 @@ async function fixtures(count) {
       ctx.fillStyle = '#edf2f6'
       ctx.fillRect(0,0,20,20)
     }
+    if (i===8) {
+      ctx.fillStyle = '#203448'
+      ctx.fillRect(0,0,640,480)
+      ctx.fillStyle = 'white'
+      ctx.fillText('Inbox',40,70)
+    }
     const blob = await new Promise(resolve => canvas.toBlob(resolve))
     batch.items.add(new File([blob], i+'.png',{type:'image/png'}))
   }
@@ -88,6 +94,21 @@ try {
   await evaluate('('+fixtures+')(2)')
   assert.match(await evaluate('alertText.textContent'),/bad.png/)
   assert.equal(await evaluate('document.querySelectorAll("mark:not([hidden])").length'),1)
+  async function clickAt(selector) {
+    const [x,y] = await evaluate(`(() => {
+      const el = document.querySelector("${selector}")
+      el.scrollIntoView({block:'center'})
+      const rect = el.getBoundingClientRect()
+      return [rect.left+rect.width/2,rect.top+rect.height/2]
+    })()`)
+    for (const type of ['mousePressed','mouseReleased']) {
+      await send('Input.dispatchMouseEvent',{type,x,y,button:'left',clickCount:1})
+    }
+  }
+  await clickAt('figure')
+  assert.equal(await evaluate('document.querySelector("mark.pin").textContent'),'1')
+  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter'})
+  assert.ok(await evaluate('document.activeElement===main.children[1].querySelector("input")'))
   const label = 'A & "B" <script>alert(1)</script> 🍀'
   await evaluate(`const field = document.querySelector('article input')
     field.value = ${JSON.stringify(label)}
@@ -100,7 +121,18 @@ try {
   assert.equal(await evaluate('document.querySelectorAll("script,input,button").length'),0)
   assert.equal(await evaluate('document.images.length'),2)
   assert.ok(await evaluate('[...document.images].every(img=>img.src.startsWith("data:") && img.naturalWidth===800)'))
-  assert.equal(await evaluate('document.querySelectorAll("mark:not([hidden])").length'),1)
+  assert.equal(await evaluate('document.querySelectorAll("mark:not([hidden])").length'),2)
+  const visible = () => evaluate('[...document.querySelectorAll("article")].filter(a=>a.offsetWidth).map(a=>a.id)')
+  assert.deepEqual(await visible(),['step-1'])
+  await clickAt('mark.pin')
+  await until(() => evaluate('location.hash==="#step-2"'))
+  assert.deepEqual(await visible(),['step-2'])
+  await clickAt('#step-2 nav a')
+  await until(() => evaluate('location.hash==="#step-1"'))
+  assert.deepEqual(await visible(),['step-1'])
+  await clickAt('#step-1 nav a')
+  await until(() => evaluate('location.hash==="#step-2"'))
+  assert.ok(await evaluate('[...document.links].every(a=>a.getAttribute("href").startsWith("#step-"))'))
   console.log('Offline download and reopen passed')
   await open('index.html')
   await evaluate('('+fixtures+')(8)')
@@ -133,6 +165,14 @@ try {
   await evaluate('action(1,0); action(2,2)')
   assert.equal(await evaluate('steps.length'),7)
   assert.match(await evaluate('main.children[2].querySelector("small").textContent'),/Suggested/)
+  await open('index.html')
+  await evaluate('('+fixtures+')(9)')
+  assert.ok(await evaluate('steps[7].transition && !steps[8].suggestion'))
+  assert.ok(await evaluate('!main.children[7].querySelector("b").hidden'))
+  await clickAt('article:nth-child(8) figure')
+  assert.equal(await evaluate('document.querySelector("mark.pin").textContent'),'8')
+  assert.ok(await evaluate('main.children[7].querySelector("b").hidden'))
+  console.log('Transition prompt, numbered marker, Enter, hotspot and navigation passed')
   console.log('Duplicate, incidental, size, low contrast, drag, reset, reorder and removal passed')
 } finally {
   clearTimeout(timeout)
