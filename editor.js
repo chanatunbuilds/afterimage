@@ -4,6 +4,11 @@ const save = document.querySelector('footer button')
 const main = document.querySelector('main')
 const alertText = document.querySelector('[role=alert]')
 
+window.onbeforeunload = event => {
+  if (!steps.length) return
+  event.preventDefault()
+}
+
 async function read(file) {
   const bitmap = await createImageBitmap(file)
   const canvas = document.createElement('canvas')

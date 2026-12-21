@@ -12,12 +12,17 @@ const browser = spawn(chrome, ['--headless', '--remote-debugging-pipe', '--no-fi
   '--disable-background-networking', '--user-data-dir=' + dir, 'about:blank'],
   {stdio: ['ignore','ignore','ignore','pipe','pipe']})
 let buffer = '', id = 0, sessionId
+const dialogs = []
 const pending = new Map()
 browser.stdio[4].setEncoding('utf8').on('data', chunk => {
   const messages = (buffer + chunk).split('\0')
   buffer = messages.pop()
   for (const message of messages) {
     const reply = JSON.parse(message)
+    if (reply.method === 'Page.javascriptDialogOpening') {
+      dialogs.push(reply.params.type)
+      void send('Page.handleJavaScriptDialog', {accept:true})
+    }
     pending.get(reply.id)?.(reply)
     pending.delete(reply.id)
   }
@@ -92,10 +97,14 @@ try {
   await send('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:dir})
   const {targetId} = await send('Target.createTarget',{url:'about:blank'})
   sessionId = (await send('Target.attachToTarget',{targetId,flatten:true})).sessionId
+  await send('Page.enable')
   await send('Network.enable')
   await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0})
   await open('index.html')
+  const canLeave = () => evaluate("window.dispatchEvent(new Event('beforeunload',{cancelable:true}))")
+  assert.equal(await canLeave(),true)
   await evaluate('('+fixtures+')(2)')
+  assert.equal(await canLeave(),false)
   assert.match(await evaluate('alertText.textContent'),/bad.png/)
   assert.equal(await evaluate('document.querySelectorAll("mark:not([hidden])").length'),1)
   async function clickAt(selector) {
@@ -121,6 +130,9 @@ try {
   const file = join(dir,'Afterimage.html')
   await until(() => existsSync(file))
   await open(file)
+  assert.deepEqual(dialogs,['beforeunload'])
+  assert.equal(await canLeave(),true)
+  console.log('Empty editor, populated editor navigation warning and script-free guide passed')
   assert.equal(await evaluate('document.querySelector("h2").textContent'),'1. '+label)
   assert.equal(await evaluate('document.querySelectorAll("script,input,button").length'),0)
   assert.equal(await evaluate('document.images.length'),2)

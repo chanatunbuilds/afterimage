@@ -61,7 +61,9 @@ the action automatically. This prevents silent relinking without discarding your
 what changed from the previous screen; they are not clickable actions.
    The progress bar tracks your position. The last screen has no forward link. Every remaining screenshot is embedded. Blank labels get numbered defaults.
 
-The editor holds work in tab memory. Reloading loses it. The export has no editor or scripts.
+The editor holds work in tab memory. While screenshots are loaded, the editor asks the browser
+to warn before leaving or reloading, even after export. Browsers may suppress this prompt.
+Reloading still discards your work. The export has no editor or scripts.
 Highlights do not redact anything. Anyone with the file can see all pixels and labels.
 Redact sensitive information before importing. Files are unencrypted.
 
@@ -91,7 +93,7 @@ Use ordinary still screenshots.
 ### Browser checks
 
 Desktop Chrome passed the offline download and disk reopen suite below, including pointer placement.
-The final 298-line build passed the expanded suite in Chrome for Testing 159 on Linux with Node 24;
+An earlier build passed the expanded suite in Chrome for Testing 159 on Linux with Node 24;
 the regenerated checkout guide was downloaded, reopened offline and checked for its nine images and eight action pins.
 At commit 3274815, a separate tester reported passing checks in Firefox 162.0.1 and Safari 27.2
 using a temporary local harness with unchanged editor.js. It supplied synthetic files including
@@ -125,7 +127,7 @@ curl -fsSL https://codeolympics.com/winter-2026/sprint_count.py -o sprint_count.
 python3 sprint_count.py
 ```
 
-Result: 294/300 counted lines (index.html 81, editor.js 213). No implementation lines exceed
+Result: 298/300 counted lines (index.html 81, editor.js 217). No implementation lines exceed
 120 characters. Tests are exempt. The example images are synthetic data.
 
 ## Provenance
