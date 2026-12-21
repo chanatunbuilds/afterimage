@@ -9,6 +9,8 @@ article { background: white; padding: 20px; border-radius: 16px; margin: 24px 0 
 figure { position: relative; margin: 12px 0; box-shadow: 0 0 0 1px #182f3120 }
 img { display: block; width: 100% }
 mark { position: absolute; outline: 3px solid #ff512f; background: #ff512f20; pointer-events: none }
+mark.result { outline-style: dashed }
+summary { cursor: pointer }
 h2 { overflow-wrap: anywhere }
 header, nav, footer { display: flex; align-items: center; flex-wrap: wrap; gap: 10px }
 header, footer { justify-content: space-between }
@@ -56,7 +58,7 @@ body:has(.guide) { margin: clamp(16px, 4vh, 40px) auto }
 }
 </style>
 <header><h1>Afterimage</h1><button id="add">Add screenshots</button></header>
-<p>Screenshots stay in your browser. Suggested changes don’t reveal clicks or intent.</p>
+<p>Screenshots stay in your browser. Dashed boxes suggest changes. Use Compare to check the previous screen.</p>
 <p>Click a screenshot to place a numbered action or drag a box. Type a label and press Enter to advance.</p>
 <input hidden id="picker" type="file" multiple accept="image/png,image/jpeg">
 <p role="alert"></p>
@@ -71,6 +73,7 @@ body:has(.guide) { margin: clamp(16px, 4vh, 40px) auto }
 <nav><strong></strong><input type="text" aria-label="Step label">
 <button>Earlier</button><button>Later</button><button>Remove</button></nav>
 <b hidden></b><figure><img alt=""><mark hidden></mark></figure>
+<details hidden><summary>Compare previous screenshot</summary><img alt="Previous screenshot"></details>
 <nav><button>Clear</button><button>Reset</button><small></small></nav>
 </article>
 </template>

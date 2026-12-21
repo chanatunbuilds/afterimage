@@ -14,19 +14,21 @@ async function read(file) {
   const src = canvas.toDataURL()
   if (src === 'data:,') throw Error()
   const size = canvas.width + ' × ' + canvas.height
+  const aspect = canvas.width / canvas.height
   // Downsample to 160px so pixel diffs stay cheap and small rendering noise is smoothed out.
   canvas.width = canvas.height = 160
   ctx.drawImage(bitmap, 0, 0, 160, 160)
   bitmap.close()
   const pixels = ctx.getImageData(0, 0, 160, 160).data
-  return {src, size, pixels, label: ''}
+  return {src, size, aspect, pixels, label: '', id: Symbol()}
 }
 
 document.querySelector('#add').onclick = () => picker.click()
 picker.onchange = async () => {
   picker.disabled = true
   alertText.textContent = ''
-  for (const file of picker.files) {
+  const files = [...picker.files].sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true}))
+  for (const file of files) {
     try {
       if (!['image/png', 'image/jpeg'].includes(file.type)) throw Error()
       steps.push(await read(file))
@@ -41,7 +43,7 @@ picker.onchange = async () => {
 
 function compare(step, previous) {
   if (!previous) return 'Starting screen'
-  if (step.size !== previous.size) return 'Different dimensions · comparison unavailable'
+  if (step.aspect !== previous.aspect) return 'Different aspect ratios · comparison unavailable'
   if (step.src === previous.src) return 'Duplicate of previous screen'
   let count = 0
   let left = 160, top = 160, right = 0, bottom = 0
@@ -68,12 +70,13 @@ function compare(step, previous) {
   return 'Suggested change · check for unrelated differences'
 }
 
-function paint(card, box) {
+function paint(card, box, result) {
   const mark = card.querySelector('mark')
   mark.hidden = !box
   if (!box) return
   const pin = box.length === 2
   mark.classList.toggle('pin', pin)
+  mark.classList.toggle('result', result)
   mark.textContent = pin ? Number(card.querySelector('strong').textContent) : ''
   const [left, top, width = '', height = ''] = box.map(n => n / 160 * 100 + '%')
   Object.assign(mark.style, {left, top, width, height})
@@ -96,15 +99,20 @@ function controls(card, step, i) {
   prompt.textContent = 'Next screen looks different. Mark the action here if you know it.'
   const figure = card.querySelector('figure')
   function update(box) {
+    if (box && box !== step.manual) step.target = steps[i+1]?.id
     step.manual = box
     const current = box === undefined ? step.suggestion : box
     prompt.hidden = !step.transition || !!box
-    paint(card, current)
+    paint(card, current, box === undefined)
     clear.disabled = !current
     reset.disabled = box === undefined
     const status = box === undefined ? '' : box ? 'Manual highlight · ' : 'Highlight hidden · '
-    card.querySelector('small').textContent = status + step.message
+    const warning = box && step.target !== steps[i+1]?.id ? ' · Redraw action: destination changed' : ''
+    card.querySelector('small').textContent = status + step.message + warning
   }
+  const peek = card.querySelector('details')
+  peek.hidden = !i
+  if (i) peek.querySelector('img').src = steps[i-1].src
   update(step.manual)
   clear.onclick = () => update(null)
   reset.onclick = () => update(undefined)
@@ -176,6 +184,7 @@ save.onclick = () => {
     title.textContent = (i + 1) + '. ' + (steps[i].label.trim() || 'Step ' + (i + 1))
     card.querySelector('nav').replaceWith(title)
     card.querySelector('b').remove()
+    card.querySelector('details').remove()
     card.id = 'step-' + (i + 1)
     const nav = card.querySelector('nav')
     nav.replaceChildren()
@@ -193,13 +202,14 @@ save.onclick = () => {
     nav.style.setProperty('--done', (i + 1) / steps.length * 100 + '%')
     const [width, height] = steps[i].size.split(' × ')
     card.style.setProperty('--fit', Math.max(32, 64 * width / height) + 'vh')
+    const mark = card.querySelector('mark')
+    if (steps[i].manual && steps[i].target !== steps[i+1]?.id) mark.hidden = true
     if (i + 1 < steps.length) {
       // Step navigation uses fragment links, so exported guides work without JavaScript.
 
       const next = link(i + 2, 'Next →')
       next.rel = 'next'
-      const mark = card.querySelector('mark')
-      if (!mark.hidden) {
+      if (!mark.hidden && steps[i].manual) {
         const hotspot = next.cloneNode()
         hotspot.setAttribute('aria-label', 'Next step')
         mark.replaceWith(hotspot)
