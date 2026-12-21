@@ -14,6 +14,7 @@ async function read(file) {
   const src = canvas.toDataURL()
   if (src === 'data:,') throw Error()
   const size = canvas.width + ' × ' + canvas.height
+  // Downsample to 160px so pixel diffs stay cheap and small rendering noise is smoothed out.
   canvas.width = canvas.height = 160
   ctx.drawImage(bitmap, 0, 0, 160, 160)
   bitmap.close()
@@ -45,6 +46,7 @@ function compare(step, previous) {
   let count = 0
   let left = 160, top = 160, right = 0, bottom = 0
   for (let i = 0; i < step.pixels.length; i += 4) {
+    // A per-channel delta of 32 ignores minor compression/antialiasing noise but still catches real UI changes.
     const changed = c => Math.abs(step.pixels[i+c] - previous.pixels[i+c]) > 32
     if (![0, 1, 2, 3].some(changed)) continue
     count++
@@ -56,10 +58,12 @@ function compare(step, previous) {
     bottom = Math.max(bottom, y + 1)
   }
   if (!right) return 'No clear change detected'
+  // Huge change counts or areas usually mean a full-screen transition, not an in-place edit — flag instead of suggesting a misleading box.
   if (count > 6400 || (right-left)*(bottom-top) > 12800) {
     previous.transition = true
     return 'Possible screen transition · check the preceding step'
   }
+  // The bounding box is only a suggestion: unrelated differences can widen it, so the user must verify.
   step.suggestion = [left, top, right - left, bottom - top]
   return 'Suggested change · check for unrelated differences'
 }

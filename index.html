@@ -34,6 +34,7 @@ nav a { color: #12604f; font-weight: bold; padding: 8px }
 figure a { display: contents }
 a mark { pointer-events: auto; cursor: pointer }
 @media screen {
+  /* :target CSS shows one card at a time so the exported guide navigates with plain fragment links — no JavaScript needed. */
   .guide article:not(:first-child):not(:target), .guide:has(:target) article:not(:target) { display: none }
 }
 </style>
