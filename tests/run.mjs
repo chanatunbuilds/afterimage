@@ -1,5 +1,5 @@
 import {spawn} from 'node:child_process'
-import {mkdtempSync, existsSync, rmSync} from 'node:fs'
+import {writeFileSync, mkdirSync, mkdtempSync, existsSync, rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
@@ -104,6 +104,11 @@ try {
   console.log('Offline download and reopen passed')
   await open('index.html')
   await evaluate('('+fixtures+')(8)')
+  if (process.argv.includes('--examples')) {
+    mkdirSync('examples', {recursive:true})
+    const images = await evaluate('steps.map(step=>step.src.split(",")[1])')
+    images.forEach((data,i) => writeFileSync('examples/0'+(i+1)+'.png',Buffer.from(data,'base64')))
+  }
   const messages = await evaluate('[...document.querySelectorAll("small")].map(s=>s.textContent)')
   assert.match(messages[2], /Duplicate/)
   assert.match(messages[3], /Suggested/)

@@ -1,0 +1,63 @@
+# Afterimage
+
+Code Olympics Winter Championship 2026 · Sprint
+
+Show someone how to change a setting or reproduce a bug using screenshots you already have.
+Open index.html directly in a modern browser (on macOS, run `open index.html`).
+Keep editor.js beside it. No server, dependencies, account, network or build step is needed.
+
+## Try a walkthrough
+
+1. Choose Add screenshots and select examples/01.png through 06.png in order.
+2. Label the starting screen and the Messages change. Remove 03, a duplicate.
+   Screen 04 adds a clock, an incidental difference. Clear its box or remove the step.
+   Review the Reminders and Weekly digest changes. Drag across an image to draw a replacement box.
+3. Earlier and Later change order. Automatic suggestions follow the new preceding image.
+   Manual boxes and cleared boxes stay with their image. Reset restores automatic comparison.
+4. Add 07 and 08 to see a size mismatch followed by a subtle color difference.
+   Review all labels, highlights and full images. Remove any unwanted steps.
+5. With at least two steps, choose Export HTML. Open the downloaded Afterimage.html offline.
+   The static page includes every remaining screenshot. Blank labels get numbered defaults.
+
+The editor holds work in tab memory. Reloading loses it. The export has no editor or scripts.
+Highlights do not redact anything. Anyone with the file can see all pixels and labels.
+Redact sensitive information before importing. Files are unencrypted.
+
+## Design and limits
+
+The browser decodes PNG and JPEG files and draws each to a full-size canvas for a still PNG export.
+This avoids external image references and drops original file names. Invalid files are skipped.
+Identical encoded snapshots are flagged as consecutive duplicates. Different sizes skip comparison.
+For equal sizes the editor compares a 160 by 160 sample of each image. A channel difference above
+32 expands a single bounding rectangle. Percentage coordinates map back to the original proportions.
+A box covering more than half the frame triggers a warning. Small changes can disappear during
+resampling. Compression noise, scrolling, animation and clocks can mislead the comparison.
+Separate changes share one box. Nothing infers a click or intent. There is no alignment or OCR.
+
+Labels enter the document as text nodes before serialization. Full-resolution embedded PNGs
+can make guides large. Very large images or batches may exhaust browser memory or canvas limits.
+Use ordinary still screenshots. Tested in desktop Chrome only.
+
+## Verify
+
+Run `node tests/run.mjs` with Node 26 and Google Chrome. Set CHROME to the browser executable
+outside the default macOS location. Tests use built-in Node modules and a temporary Chrome profile.
+Pass `--examples` to regenerate the synthetic PNGs. The suite sets Chrome's test target offline,
+downloads and reopens a real guide, checks decoded images, literal special characters and highlights,
+and exercises malformed input, duplicates, incidental changes, unequal sizes, low contrast,
+manual drawing, clearing, resetting, ordering and removal.
+
+[Official brief](https://codeolympics.com/winter-2026/brief/) ·
+[Official Python counter](https://codeolympics.com/winter-2026/sprint_count.py)
+
+From the repository root run `python3 /tmp/sprint_count.py .` after saving the official script there.
+Result: 197/300 counted lines (index.html 53, editor.js 144). No implementation lines exceed
+120 characters. Tests are exempt. The example images are synthetic data.
+
+## Provenance
+
+All implementation and test code was written here during the December 18 18:00 UTC to
+December 21 18:00 UTC 2026 window. ChatGPT Dot was credited in the saved concept.
+OpenAI Codex (GPT-6.3 Astra in T3 Code) read the proposal and brief, designed and wrote
+the editor, tests, fixture generator and documentation, and ran the checks.
+The editor and exported walkthrough use no AI at runtime.
