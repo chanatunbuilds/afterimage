@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afterimage</title>
+<style>
+body { margin: 5vh auto; width: min(92%, 880px); background: #f6f5ef; color: #182f31; font: 16px/1.5 system-ui }
+article { background: white; padding: 20px; border-radius: 16px; margin: 24px 0 }
+figure { position: relative; margin: 12px 0 }
+img { display: block; width: 100% }
+mark { position: absolute; outline: 3px solid #ff512f; background: #ff512f20; pointer-events: none }
+h2 { overflow-wrap: anywhere }
+</style>
+<h1>Afterimage</h1>
+<p>Choose two or more PNG or JPEG screenshots. Review suggested changes and label each step.</p>
+<input type="file" multiple accept="image/png,image/jpeg">
+<p role="alert"></p>
+<main></main>
+<footer>
+<p>Review every screenshot for private information. The guide includes full images and visible highlights.</p>
+<button disabled>Export HTML</button>
+</footer>
+<template>
+<article>
+<input type="text" aria-label="Step label">
+<figure><img alt=""><mark hidden></mark></figure>
+<small></small>
+</article>
+</template>
+<script src="editor.js"></script>
+</html>
