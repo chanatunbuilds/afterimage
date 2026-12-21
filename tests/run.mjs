@@ -46,13 +46,17 @@ async function open(path) {
   await send('Page.navigate', {url})
   await until(() => evaluate(`location.href === "${url}" && document.readyState === "complete"`))
 }
-async function fixtures(count, names = []) {
+async function fixtures(count, names = [], resized = false) {
   const batch = new DataTransfer()
   for (let i=0; i<count; i++) {
     const canvas = document.createElement('canvas')
     canvas.width = i >= 6 ? 640 : 800
     canvas.height = 480
+    const scale = resized && i === count-1 ? 0.5 : 1
+    canvas.width *= scale
+    canvas.height *= scale
     const ctx = canvas.getContext('2d')
+    ctx.scale(scale, scale)
     ctx.fillStyle = '#eef2f6'
     ctx.fillRect(0,0,800,480)
     ctx.fillStyle = '#203448'
@@ -178,10 +182,44 @@ try {
   await open('index.html')
   await evaluate('('+fixtures+')(4, ["10.png", "2.png", "1.png", "11.png"])')
   await evaluate('window.imported = steps.map(s => s.src)')
+  await clickAt('article:nth-child(4) figure')
   await evaluate('('+fixtures+')(2, ["1.png", "1.png"])')
   assert.ok(await evaluate('steps.slice(0,4).every((s,i)=>s.src===imported[i])'))
   assert.ok(await evaluate('steps[4].src===imported[2] && steps[5].src===imported[1]'))
-  console.log('Additional batch preserves prior order and equal filenames stay stable')
+  assert.match(await evaluate('main.children[3].querySelector("small").textContent'), /destination changed/)
+  console.log('Additional batch preserves prior order and equal filenames stay stable; former last action flagged')
+  await open('index.html')
+  await evaluate('('+fixtures+')(2, [], true)')
+  assert.equal(await evaluate('steps[1].size'), '400 × 240')
+  assert.match(await evaluate('steps[1].message'), /Suggested/)
+  assert.ok(await evaluate('steps[1].suggestion'))
+  console.log('Resized screenshots with equal aspect ratio compare successfully')
+
+  rmSync(file)
+  await open('index.html')
+  await evaluate('('+fixtures+')(4)')
+  await clickAt('article:nth-child(1) figure')
+  await evaluate('main.children[1].querySelectorAll("button")[1].click()')
+  assert.match(await evaluate('main.children[0].querySelector("small").textContent'), /destination changed/)
+  await evaluate('save.click()')
+  await until(() => existsSync(file))
+  await open(file)
+  assert.equal(await evaluate('document.querySelector("#step-1 figure a")'),null)
+  assert.ok(await evaluate('document.querySelector("#step-1 mark").hidden'))
+  rmSync(file)
+  await open('index.html')
+  await evaluate('('+fixtures+')(4)')
+  await clickAt('article:nth-child(1) figure')
+  await evaluate('main.children[1].querySelectorAll("button")[2].click()')
+  assert.match(await evaluate('main.children[0].querySelector("small").textContent'), /destination changed/)
+  await clickAt('article:nth-child(1) figure')
+  assert.doesNotMatch(await evaluate('main.children[0].querySelector("small").textContent'), /destination changed/)
+  await evaluate('save.click()')
+  await until(() => existsSync(file))
+  await open(file)
+  await clickAt('#step-1 figure mark.pin')
+  await until(() => evaluate('location.hash==="#step-2"'))
+  console.log('Reordered and removed action destinations require re-confirmation')
   await open('index.html')
   await evaluate('('+fixtures+')(8)')
   if (process.argv.includes('--examples')) {
@@ -192,7 +230,7 @@ try {
   const messages = await evaluate('[...document.querySelectorAll("small")].map(s=>s.textContent)')
   assert.match(messages[2], /Duplicate/)
   assert.match(messages[3], /Suggested/)
-  assert.match(messages[6], /Different dimensions/)
+  assert.match(messages[6], /Different aspect ratios/)
   assert.ok(await evaluate('!main.children[6].querySelector("details").hidden'))
   assert.ok(await evaluate('main.children[6].querySelector("details img").src === steps[5].src'))
   assert.match(messages[7], /No clear change/)
