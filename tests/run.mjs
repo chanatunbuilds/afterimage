@@ -1,0 +1,107 @@
+import {spawn} from 'node:child_process'
+import {mkdtempSync, existsSync, rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import {setTimeout as delay} from 'node:timers/promises'
+import assert from 'node:assert/strict'
+
+const dir = mkdtempSync(join(tmpdir(), 'afterimage-'))
+const chrome = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+const browser = spawn(chrome, ['--headless', '--remote-debugging-pipe', '--no-first-run',
+  '--disable-background-networking', '--user-data-dir=' + dir, 'about:blank'],
+  {stdio: ['ignore','ignore','ignore','pipe','pipe']})
+let buffer = '', id = 0, sessionId
+const pending = new Map()
+browser.stdio[4].setEncoding('utf8').on('data', chunk => {
+  const messages = (buffer + chunk).split('\0')
+  buffer = messages.pop()
+  for (const message of messages) {
+    const reply = JSON.parse(message)
+    pending.get(reply.id)?.(reply)
+    pending.delete(reply.id)
+  }
+})
+async function send(method, params = {}) {
+  const response = new Promise(resolve => pending.set(++id, resolve))
+  browser.stdio[3].write(JSON.stringify({id, method, params, sessionId}) + '\0')
+  const reply = await response
+  if (reply.error) throw Error(reply.error.message)
+  return reply.result
+}
+async function evaluate(expression) {
+  const reply = await send('Runtime.evaluate', {expression, returnByValue:true, awaitPromise:true})
+  if (reply.exceptionDetails) throw Error(reply.exceptionDetails.exception.description)
+  return reply.result.value
+}
+async function until(check) {
+  for (let i=0; i<100; i++) {
+    if (await check()) return
+    await delay(50)
+  }
+  throw Error('Timed out ' + check)
+}
+async function open(path) {
+  const url = pathToFileURL(path).href
+  await send('Page.navigate', {url})
+  await until(() => evaluate(`location.href === "${url}" && document.readyState === "complete"`))
+}
+async function fixtures(count) {
+  const batch = new DataTransfer()
+  for (let i=0; i<count; i++) {
+    const canvas = document.createElement('canvas')
+    canvas.width = i === 6 ? 640 : 800
+    canvas.height = 480
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = '#eef2f6'
+    ctx.fillRect(0,0,800,480)
+    ctx.fillStyle = '#203448'
+    ctx.font = 'bold 32px sans-serif'
+    ctx.fillText('Notification settings',60,80)
+    for (const [row,name] of ['Messages','Reminders','Weekly digest'].entries()) {
+      ctx.fillStyle = '#203448'
+      ctx.fillText(name,60,180+row*100)
+      ctx.fillStyle = i >= [1,4,5][row] ? '#008363' : '#bbc5cd'
+      ctx.fillRect(540,150+row*100,80,36)
+    }
+    if (i>=3) ctx.fillText('12:01',650,60)
+    if (i===7) ctx.fillRect(0,0,1,1)
+    const blob = await new Promise(resolve => canvas.toBlob(resolve))
+    batch.items.add(new File([blob], i+'.png',{type:'image/png'}))
+  }
+  batch.items.add(new File(['broken'],'bad.png',{type:'image/png'}))
+  const input = document.querySelector('input[type=file]')
+  input.files = batch.files
+  await input.onchange()
+}
+const timeout = setTimeout(() => browser.kill(),30000)
+try {
+  await send('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:dir})
+  const {targetId} = await send('Target.createTarget',{url:'about:blank'})
+  sessionId = (await send('Target.attachToTarget',{targetId,flatten:true})).sessionId
+  await send('Network.enable')
+  await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0})
+  await open('index.html')
+  await evaluate('('+fixtures+')(2)')
+  assert.match(await evaluate('alertText.textContent'),/bad.png/)
+  assert.equal(await evaluate('document.querySelectorAll("mark:not([hidden])").length'),1)
+  const label = 'A & "B" <script>alert(1)</script> 🍀'
+  await evaluate(`const field = document.querySelector('article input')
+    field.value = ${JSON.stringify(label)}
+    field.dispatchEvent(new Event('input'))
+    save.click()`)
+  const file = join(dir,'Afterimage.html')
+  await until(() => existsSync(file))
+  await open(file)
+  assert.equal(await evaluate('document.querySelector("h2").textContent'),'1. '+label)
+  assert.equal(await evaluate('document.querySelectorAll("script,input,button").length'),0)
+  assert.equal(await evaluate('document.images.length'),2)
+  assert.ok(await evaluate('[...document.images].every(img=>img.src.startsWith("data:") && img.naturalWidth===800)'))
+  assert.equal(await evaluate('document.querySelectorAll("mark:not([hidden])").length'),1)
+  console.log('Offline download and reopen passed')
+} finally {
+  clearTimeout(timeout)
+  browser.kill()
+  await new Promise(resolve => browser.once('exit',resolve))
+  rmSync(dir,{recursive:true,force:true,maxRetries:3})
+}
