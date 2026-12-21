@@ -11,13 +11,15 @@ Keep editor.js beside it. No server, dependencies, account, network or build ste
 1. Choose Add screenshots and select examples/01.png through 06.png in order.
 2. Label the starting screen and the Messages change. Remove 03, a duplicate.
    Screen 04 adds a clock, an incidental difference. Clear its box or remove the step.
-   Review the Reminders and Weekly digest changes. Drag across an image to draw a replacement box.
+   Review the Reminders and Weekly digest changes. Click to add a numbered marker or drag to draw a box.
+   Type the instruction and press Enter to focus the next label. On the last step Enter focuses Export.
 3. Earlier and Later change order. Automatic suggestions follow the new preceding image.
    Manual boxes and cleared boxes stay with their image. Reset restores automatic comparison.
 4. Add 07 and 08 to see a size mismatch followed by a subtle color difference.
    Review all labels, highlights and full images. Remove any unwanted steps.
 5. With at least two steps, choose Export HTML. Open the downloaded Afterimage.html offline.
-   The static page includes every remaining screenshot. Blank labels get numbered defaults.
+   Use Back, Next or a visible highlight to advance through the guide.
+   The last screen has no forward link. Every remaining screenshot is embedded. Blank labels get numbered defaults.
 
 The editor holds work in tab memory. Reloading loses it. The export has no editor or scripts.
 Highlights do not redact anything. Anyone with the file can see all pixels and labels.
@@ -30,7 +32,11 @@ This avoids external image references and drops original file names. Invalid fil
 Identical encoded snapshots are flagged as consecutive duplicates. Different sizes skip comparison.
 For equal sizes the editor compares a 160 by 160 sample of each image. A channel difference above
 32 expands a single bounding rectangle. Percentage coordinates map back to the original proportions.
-A box covering more than half the frame triggers a warning. Small changes can disappear during
+If over a quarter of samples change or
+the rectangle covers over half the frame, the editor suppresses the suggestion and prompts
+you to mark the action on the preceding screen. This heuristic can miss sparse transitions or
+flag distant unrelated changes. Only the author supplies instructions and numbered markers.
+The export uses fragment links and CSS :target and :has() in modern browsers. Print shows all steps. Small changes can disappear during
 resampling. Compression noise, scrolling, animation and clocks can mislead the comparison.
 Separate changes share one box. Nothing infers a click or intent. There is no alignment or OCR.
 
@@ -45,13 +51,14 @@ outside the default macOS location. Tests use built-in Node modules and a tempor
 Pass `--examples` to regenerate the synthetic PNGs. The suite sets Chrome's test target offline,
 downloads and reopens a real guide, checks decoded images, literal special characters and highlights,
 and exercises malformed input, duplicates, incidental changes, unequal sizes, low contrast,
-manual drawing, clearing, resetting, ordering and removal.
+manual drawing, clearing, resetting, ordering and removal. A synthetic inbox transition tests the preceding prompt.
+Tests also cover numbered pins, Enter focus, hotspot navigation and Back/Next after reopening.
 
 [Official brief](https://codeolympics.com/winter-2026/brief/) ·
 [Official Python counter](https://codeolympics.com/winter-2026/sprint_count.py)
 
 From the repository root run `python3 /tmp/sprint_count.py .` after saving the official script there.
-Result: 197/300 counted lines (index.html 53, editor.js 144). No implementation lines exceed
+Result: 259/300 counted lines (index.html 62, editor.js 197). No implementation lines exceed
 120 characters. Tests are exempt. The example images are synthetic data.
 
 ## Provenance
