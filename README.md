@@ -42,7 +42,17 @@ Separate changes share one box. Nothing infers a click or intent. There is no al
 
 Labels enter the document as text nodes before serialization. Full-resolution embedded PNGs
 can make guides large. Very large images or batches may exhaust browser memory or canvas limits.
-Use ordinary still screenshots. Tested in desktop Chrome only.
+Use ordinary still screenshots.
+
+### Browser checks
+
+Desktop Chrome passed the offline download and disk reopen suite below, including pointer placement.
+At commit 3274815, a separate tester reported passing checks in Firefox 162.0.1 and Safari 27.2
+using a temporary local harness with unchanged editor.js. It supplied synthetic files including
+a malformed PNG, checked change detection and literal special characters, seeded a marker in code,
+and opened the exported Blob in a frame to check embedded images and hotspot, Back and Next visibility.
+Those two checks did not exercise disk downloads, reopening from disk, the native picker,
+pointer placement or network isolation.
 
 ## Verify
 
