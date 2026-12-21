@@ -23,7 +23,9 @@ Keep editor.js beside it. No server, dependencies, account, network or build ste
 Choose **Add screenshots** and select 01.png through 09.png from the
 [checkout sequence](examples/demos/checkout-order). Compare the small quantity change with
 the switch from cart to shipping. Expand Compare previous screenshot to inspect the difference.
-Within each import, files are sorted by natural filename order (2 before 10). When the whole
+Within each import, files are sorted by natural filename order (2 before 10). Later batches append
+without reordering existing steps. For equal filenames, selection order is preserved; manual ordering
+remains available. When the whole
 screen changes, mark the action on the
 preceding screenshot. The [demo notes](examples/demos/DEMO.md) include the checkout,
 calendar booking and project board sequences.
@@ -37,6 +39,7 @@ calendar booking and project board sequences.
    Type the instruction and press Enter to focus the next label. On the last step Enter focuses Export.
 3. Earlier and Later change order. Automatic suggestions follow the new preceding image.
    Manual boxes and cleared boxes stay with their image. Reset restores automatic comparison.
+After removing or moving a step, recheck action labels and markers: their next destination has changed.
 4. Add 07 and 08 to see a size mismatch followed by a subtle color difference.
    Review all labels, highlights and full images. Remove any unwanted steps.
 5. With at least two steps, choose Export HTML. Open the downloaded Afterimage.html offline.
@@ -59,7 +62,8 @@ If over a quarter of samples change or
 the rectangle covers over half the frame, the editor suppresses the suggestion and prompts
 you to mark the action on the preceding screen. This heuristic can miss sparse transitions or
 flag distant unrelated changes. Only the author supplies instructions and clickable action markers. The comparison pane is
-editor-only; it is not included in the exported guide.
+editor-only; it is not included in the exported guide. It may still show unequal-sized images for
+visual comparison; automatic pixel comparison remains unavailable for those pairs.
 The export uses fragment links and CSS :target and :has() in modern browsers. Print shows all steps. Small changes can disappear during
 resampling. Compression noise, scrolling, animation and clocks can mislead the comparison.
 Separate changes share one box. Nothing infers a click or intent. There is no alignment or OCR.
@@ -89,7 +93,8 @@ downloads and reopens a real guide, checks decoded images, literal special chara
 and exercises malformed input, duplicates, incidental changes, unequal sizes, low contrast,
 manual drawing, clearing, resetting, ordering and removal. A synthetic inbox transition tests the preceding prompt.
 Tests also cover numbered pins, Enter focus, hotspot navigation and Back/Next after reopening,
-natural filename sorting, the previous-screen comparison pane, and non-clickable result highlights.
+natural filename sorting, stable ties and appended batches, previous-screen comparison (including
+unequal dimensions), manual box navigation, and Reset restoring non-clickable result highlights.
 
 [Official brief](https://codeolympics.com/winter-2026/brief/) ·
 [Official Python counter](https://codeolympics.com/winter-2026/sprint_count.py)
