@@ -2,11 +2,31 @@
 
 Code Olympics Winter Championship 2026 · Sprint
 
-Show someone how to change a setting or reproduce a bug using screenshots you already have.
+Turn screenshots into a clickable walkthrough that fits in one offline HTML file.
+Afterimage suggests where the screen changed. You decide what to highlight and write the instructions.
+Screenshots stay in your browser.
+
+## Try the checkout guide
+
+[Download the nine-step checkout guide](examples/demos/checkout.zip), unzip it and open
+`Afterimage.html` in a browser. Click the numbered marker on the mug quantity, then follow
+the markers through shipping and payment. Back and Next also work. This is a simulation
+using synthetic screenshots. No typing, payment or account is required.
+
+[![Step one of the exported checkout guide with a marker on the mug quantity](examples/demos/checkout-preview.png)](examples/demos/checkout.zip)
+
+## Make your own guide
+
 Open index.html directly in a modern browser (on macOS, run `open index.html`).
 Keep editor.js beside it. No server, dependencies, account, network or build step is needed.
 
-## Try a walkthrough
+Choose **Add screenshots** and select 01.png through 09.png from the
+[checkout sequence](examples/demos/checkout-order). Compare the small quantity change with
+the switch from cart to shipping. When the whole screen changes, mark the action on the
+preceding screenshot. The [demo notes](examples/demos/DEMO.md) include the checkout,
+calendar booking and project board sequences.
+
+## Explore edge cases
 
 1. Choose Add screenshots and select examples/01.png through 06.png in order.
 2. Label the starting screen and the Messages change. Remove 03, a duplicate.
@@ -80,4 +100,8 @@ the editor, tests, fixture generator and documentation, and ran the checks.
 Codex used the design-taste-frontend skill to refine the exported guide and checked an offline
 download at 320, 390, 768, 1024 and 1440 CSS pixels in desktop Chrome. SWE-2 Flash Medium
 drafted implementation comments, which Codex reviewed and revised.
+Claude Haiku 5.5 created the synthetic checkout, calendar and board sites and captured
+their screenshots. GPT-6 Luna checked browser availability and investigated Safari automation.
+Codex ran the Firefox and Safari harness checks and prepared the numbered checkout example.
+The ZIP contains only the editor’s generated example output. The editor runs independently of it.
 The editor and exported walkthrough use no AI at runtime.
