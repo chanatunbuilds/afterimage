@@ -4,6 +4,21 @@ Each folder holds matched 960 × 600 PNG frames in order. Import a folder into A
 Action positions are pixel coordinates in the 960 × 600 frame, measured at the centre of the target.
 Frames are captured from offline synthetic sites; all names, data and cards are invented.
 
+## More offline guides
+
+Download a ZIP and open Afterimage.html, or import its numbered screenshots to make your own guide.
+Each pin marks the action leading to the next screen. The final screen has no forward action.
+
+| Workflow | Steps | ZIP | PNGs |
+|---|---:|---|---|
+| Analytics dashboard | 8 | [Guide](analytics-dashboard.zip) | [Screenshots](analytics-dashboard/) |
+| App settings | 7 | [Guide](app-settings.zip) | [Screenshots](app-settings/) |
+| Document editing | 8 | [Guide](document-editing.zip) | [Screenshots](document-editing/) |
+| Email configuration | 8 | [Guide](email-configuration.zip) | [Screenshots](email-configuration/) |
+| Team onboarding | 8 | [Guide](team-onboarding.zip) | [Screenshots](team-onboarding/) |
+| Travel reservation | 8 | [Guide](travel-reservation.zip) | [Screenshots](travel-reservation/) |
+| Workspace setup | 50 | [Guide](workspace-50.zip) | [Screenshots](workspace-50/) |
+
 ## calendar-booking
 
 Import `calendar-booking/01.png` to `calendar-booking/07.png`.
