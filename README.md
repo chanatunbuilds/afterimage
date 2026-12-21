@@ -71,7 +71,7 @@ Use ordinary still screenshots.
 ### Browser checks
 
 Desktop Chrome passed the offline download and disk reopen suite below, including pointer placement.
-The final 300-line build passed the expanded suite in Chrome for Testing 159 on Linux with Node 24;
+The final 294-line build passed the expanded suite in Chrome for Testing 159 on Linux with Node 24;
 the regenerated checkout guide was downloaded, reopened offline and checked for its nine images and eight action pins.
 At commit 3274815, a separate tester reported passing checks in Firefox 162.0.1 and Safari 27.2
 using a temporary local harness with unchanged editor.js. It supplied synthetic files including
@@ -95,7 +95,7 @@ natural filename sorting, the previous-screen comparison pane, and non-clickable
 [Official Python counter](https://codeolympics.com/winter-2026/sprint_count.py)
 
 From the repository root run `python3 /tmp/sprint_count.py .` after saving the official script there.
-Result: 300/300 counted lines (index.html 84, editor.js 216). No implementation lines exceed
+Result: 294/300 counted lines (index.html 85, editor.js 209). No implementation lines exceed
 120 characters. Tests are exempt. The example images are synthetic data.
 
 ## Provenance
@@ -112,6 +112,7 @@ their screenshots. GPT-6 Luna checked browser availability and investigated Safa
 Codex ran the Firefox and Safari harness checks and prepared the numbered checkout example.
 The ZIP contains only the editor’s generated example output. The editor runs independently of it.
 ChatGPT Dot reviewed the implementation, added natural filename ordering, previous-screen comparison,
-and the distinction between explicit action hotspots and automatic result highlights. It also extended
+and the distinction between explicit action hotspots and automatic result highlights. It simplified
+the comparison pane by using the existing HTML card template rather than building it dynamically. It also extended
 the browser tests and regenerated the checkout example with the revised editor.
 The editor and exported walkthrough use no AI at runtime.

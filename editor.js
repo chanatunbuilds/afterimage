@@ -69,12 +69,13 @@ function compare(step, previous) {
   return 'Suggested change · check for unrelated differences'
 }
 
-function paint(card, box) {
+function paint(card, box, result) {
   const mark = card.querySelector('mark')
   mark.hidden = !box
   if (!box) return
   const pin = box.length === 2
   mark.classList.toggle('pin', pin)
+  mark.classList.toggle('result', result)
   mark.textContent = pin ? Number(card.querySelector('strong').textContent) : ''
   const [left, top, width = '', height = ''] = box.map(n => n / 160 * 100 + '%')
   Object.assign(mark.style, {left, top, width, height})
@@ -100,23 +101,15 @@ function controls(card, step, i) {
     step.manual = box
     const current = box === undefined ? step.suggestion : box
     prompt.hidden = !step.transition || !!box
-    paint(card, current)
-    card.querySelector('mark').classList.toggle('result', box === undefined)
+    paint(card, current, box === undefined)
     clear.disabled = !current
     reset.disabled = box === undefined
     const status = box === undefined ? '' : box ? 'Manual highlight · ' : 'Highlight hidden · '
     card.querySelector('small').textContent = status + step.message
   }
-  if (i) {
-    const peek = document.createElement('details')
-    const summary = document.createElement('summary')
-    summary.textContent = 'Compare previous screenshot'
-    const previous = new Image()
-    previous.src = steps[i-1].src
-    previous.alt = 'Previous screenshot'
-    peek.append(summary, previous)
-    figure.after(peek)
-  }
+  const peek = card.querySelector('details')
+  peek.hidden = !i
+  if (i) peek.querySelector('img').src = steps[i-1].src
   update(step.manual)
   clear.onclick = () => update(null)
   reset.onclick = () => update(undefined)
@@ -188,7 +181,7 @@ save.onclick = () => {
     title.textContent = (i + 1) + '. ' + (steps[i].label.trim() || 'Step ' + (i + 1))
     card.querySelector('nav').replaceWith(title)
     card.querySelector('b').remove()
-    card.querySelector('details')?.remove()
+    card.querySelector('details').remove()
     card.id = 'step-' + (i + 1)
     const nav = card.querySelector('nav')
     nav.replaceChildren()
