@@ -194,6 +194,8 @@ save.onclick = () => {
     const [width, height] = steps[i].size.split(' × ')
     card.style.setProperty('--fit', Math.max(32, 64 * width / height) + 'vh')
     if (i + 1 < steps.length) {
+      // Step navigation uses fragment links, so exported guides work without JavaScript.
+
       const next = link(i + 2, 'Next →')
       next.rel = 'next'
       const mark = card.querySelector('mark')
