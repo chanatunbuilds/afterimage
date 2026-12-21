@@ -6,6 +6,16 @@ Turn screenshots into a clickable walkthrough that fits in one offline HTML file
 Afterimage suggests where the screen changed. You decide what to highlight and write the instructions.
 Screenshots stay in your browser.
 
+## Launch Afterimage
+
+1. On GitHub, choose **Code → Download ZIP** and extract it, or clone the repository.
+2. Open **`index.html`** in a modern browser. Keep `editor.js` beside it.
+3. Click **Add screenshots** and select two or more PNG or JPEG files. Try the nine images in
+   [examples/demos/checkout-order](examples/demos/checkout-order).
+
+On macOS, you can also run `open index.html` from the project folder.
+Once downloaded, Afterimage runs offline without installation, a build step, or a server.
+
 ## Try the checkout guide
 
 Open the [nine-step checkout ZIP](examples/demos/checkout.zip). On GitHub, choose **Download raw file**.
@@ -20,10 +30,6 @@ For a longer example, try the [50-step workspace guide](examples/demos/workspace
 The [demo collection](examples/demos/DEMO.md) includes six more offline guides and their source screenshots.
 
 ## Make your own guide
-
-Download the repository with **Code → Download ZIP** and extract it, or clone it.
-Open `index.html` in a modern browser (on macOS, run `open index.html` from the project folder).
-Keep editor.js beside it. No server, dependencies, account, network or build step is needed.
 
 Choose **Add screenshots** and select 01.png through 09.png from the
 [checkout sequence](examples/demos/checkout-order). Compare the small quantity change with
