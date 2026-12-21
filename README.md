@@ -19,7 +19,7 @@ Keep editor.js beside it. No server, dependencies, account, network or build ste
    Review all labels, highlights and full images. Remove any unwanted steps.
 5. With at least two steps, choose Export HTML. Open the downloaded Afterimage.html offline.
    Use Back, Next or a visible highlight to advance through the guide.
-   The last screen has no forward link. Every remaining screenshot is embedded. Blank labels get numbered defaults.
+   The progress bar tracks your position. The last screen has no forward link. Every remaining screenshot is embedded. Blank labels get numbered defaults.
 
 The editor holds work in tab memory. Reloading loses it. The export has no editor or scripts.
 Highlights do not redact anything. Anyone with the file can see all pixels and labels.
@@ -58,7 +58,7 @@ Tests also cover numbered pins, Enter focus, hotspot navigation and Back/Next af
 [Official Python counter](https://codeolympics.com/winter-2026/sprint_count.py)
 
 From the repository root run `python3 /tmp/sprint_count.py .` after saving the official script there.
-Result: 259/300 counted lines (index.html 62, editor.js 197). No implementation lines exceed
+Result: 285/300 counted lines (index.html 82, editor.js 203). No implementation lines exceed
 120 characters. Tests are exempt. The example images are synthetic data.
 
 ## Provenance
@@ -67,4 +67,7 @@ All implementation and test code was written here during the December 18 18:00 U
 December 21 18:00 UTC 2026 window. ChatGPT Dot was credited in the saved concept.
 OpenAI Codex (GPT-6.3 Astra in T3 Code) read the proposal and brief, designed and wrote
 the editor, tests, fixture generator and documentation, and ran the checks.
+Codex used the design-taste-frontend skill to refine the exported guide and checked an offline
+download at 320, 390, 768, 1024 and 1440 CSS pixels in desktop Chrome. SWE-2 Flash Medium
+drafted implementation comments, which Codex reviewed and revised.
 The editor and exported walkthrough use no AI at runtime.

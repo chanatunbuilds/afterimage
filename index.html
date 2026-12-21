@@ -33,8 +33,27 @@ mark.pin { width: 32px; height: 32px; line-height: 32px; text-align: center; fon
 nav a { color: #12604f; font-weight: bold; padding: 8px }
 figure a { display: contents }
 a mark { pointer-events: auto; cursor: pointer }
+body:has(.guide) { margin: clamp(16px, 4vh, 40px) auto }
+.guide article { padding: 0; background: transparent; scroll-margin-top: 24px; margin: 0 }
+.guide article::before { content: "Afterimage"; font: bold 21px Georgia; letter-spacing: -.8px; color: #12604f }
+.guide h2 { font: bold clamp(24px, 4vw, 38px)/1.16 Georgia; letter-spacing: -.03em; margin: 22px 0 }
+.guide figure { width: min(100%, var(--fit)); margin: auto; box-shadow: 0 4px 20px #182f3114, 0 0 0 1px #182f3120 }
+.guide mark { box-shadow: 0 0 0 5px white, 0 3px 14px #182f3166 }
+.guide nav { display: grid; grid-template-columns: 1fr auto 1fr; margin-top: 24px; gap: 16px 4px }
+.guide nav::before { content: ""; grid-column: 1/-1; height: 4px; border-radius: 4px;
+  background: linear-gradient(to right, #12604f var(--done), #d9dfd9 var(--done)) }
+.guide span { grid-area: 2/2; color: #48605e; font: 600 14px system-ui; font-variant-numeric: tabular-nums }
+.guide nav a { grid-area: 2/1; justify-self: start; text-decoration: none; padding: 11px 14px; border-radius: 9px }
+.guide nav a { background: #e1e9e3; font-size: 15px; transition: background .15s }
+.guide a[rel=next] { grid-area: 2/3; justify-self: end; background: #12604f; color: white }
+.guide nav a:hover { background: #183a32; color: white }
+.guide a:focus-visible, .guide a:focus-visible mark { outline: 3px solid #165dc1; outline-offset: 5px }
+@media print {
+  .guide nav { display: none }
+  .guide article { break-inside: avoid; margin-bottom: 24px }
+}
 @media screen {
-  /* :target CSS shows one card at a time so the exported guide navigates with plain fragment links — no JavaScript needed. */
+  /* Fragment links and :target keep navigation working without scripts. */
   .guide article:not(:first-child):not(:target), .guide:has(:target) article:not(:target) { display: none }
 }
 </style>

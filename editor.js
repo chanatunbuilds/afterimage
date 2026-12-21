@@ -46,7 +46,7 @@ function compare(step, previous) {
   let count = 0
   let left = 160, top = 160, right = 0, bottom = 0
   for (let i = 0; i < step.pixels.length; i += 4) {
-    // A per-channel delta of 32 ignores minor compression/antialiasing noise but still catches real UI changes.
+    // A threshold of 32 filters small variations but can miss subtle changes.
     const changed = c => Math.abs(step.pixels[i+c] - previous.pixels[i+c]) > 32
     if (![0, 1, 2, 3].some(changed)) continue
     count++
@@ -58,7 +58,7 @@ function compare(step, previous) {
     bottom = Math.max(bottom, y + 1)
   }
   if (!right) return 'No clear change detected'
-  // Huge change counts or areas usually mean a full-screen transition, not an in-place edit — flag instead of suggesting a misleading box.
+  // Dense or widely scattered changes can make a single suggested box misleading.
   if (count > 6400 || (right-left)*(bottom-top) > 12800) {
     previous.transition = true
     return 'Possible screen transition · check the preceding step'
@@ -187,9 +187,15 @@ save.onclick = () => {
       return anchor
     }
     if (i) link(i, '← Back')
-    nav.append((i + 1) + ' of ' + steps.length)
+    const counter = document.createElement('span')
+    counter.textContent = (i + 1) + ' of ' + steps.length
+    nav.append(counter)
+    nav.style.setProperty('--done', (i + 1) / steps.length * 100 + '%')
+    const [width, height] = steps[i].size.split(' × ')
+    card.style.setProperty('--fit', Math.max(32, 64 * width / height) + 'vh')
     if (i + 1 < steps.length) {
       const next = link(i + 2, 'Next →')
+      next.rel = 'next'
       const mark = card.querySelector('mark')
       if (!mark.hidden) {
         const hotspot = next.cloneNode()
