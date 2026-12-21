@@ -9,6 +9,8 @@ article { background: white; padding: 20px; border-radius: 16px; margin: 24px 0 
 figure { position: relative; margin: 12px 0 }
 img { display: block; width: 100% }
 mark { position: absolute; outline: 3px solid #ff512f; background: #ff512f20; pointer-events: none }
+mark.result { outline-style: dashed }
+summary { cursor: pointer }
 h2 { overflow-wrap: anywhere }
 header, nav, footer, aside { display: flex; align-items: center; flex-wrap: wrap; gap: 10px }
 header, footer { justify-content: space-between }
@@ -60,8 +62,8 @@ body:has(.guide) { margin: clamp(16px, 4vh, 40px) auto }
 <header><h1>Afterimage</h1><b>LOCAL ONLY</b>
 <button id="add">＋ Add screenshots</button></header>
 <p>Choose two or more PNG or JPEG screenshots. </p>
-<p>Click to place a numbered action or drag a box. Type a label and press Enter to advance.</p>
-<p>Suggested changes don’t reveal clicks or intent.</p>
+<p>Click to place an action pin or drag an action box. Dashed boxes show changes, not actions.</p>
+<p>Compare with the previous screen. Type a label and press Enter to advance.</p>
 <input hidden type="file" multiple accept="image/png,image/jpeg">
 <p role="alert"></p>
 <main></main>
