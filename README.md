@@ -88,7 +88,7 @@ Tests also cover numbered pins, Enter focus, hotspot navigation and Back/Next af
 [Official Python counter](https://codeolympics.com/winter-2026/sprint_count.py)
 
 From the repository root run `python3 /tmp/sprint_count.py .` after saving the official script there.
-Result: 285/300 counted lines (index.html 82, editor.js 203). No implementation lines exceed
+Result: 281/300 counted lines (index.html 78, editor.js 203). No implementation lines exceed
 120 characters. Tests are exempt. The example images are synthetic data.
 
 ## Provenance
@@ -100,6 +100,8 @@ the editor, tests, fixture generator and documentation, and ran the checks.
 Codex used the design-taste-frontend skill to refine the exported guide and checked an offline
 download at 320, 390, 768, 1024 and 1440 CSS pixels in desktop Chrome. SWE-2 Flash Medium
 drafted implementation comments, which Codex reviewed and revised.
+Claude Opus 5.5 critiqued rendered editor and guide screens with the impeccable and
+design-taste-frontend skills, then simplified the layout and fixed the narrow-screen label field.
 Claude Haiku 5.5 created the synthetic checkout, calendar and board sites and captured
 their screenshots. GPT-6 Luna checked browser availability and investigated Safari automation.
 Codex ran the Firefox and Safari harness checks and prepared the numbered checkout example.
